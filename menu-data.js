@@ -1,5 +1,6 @@
 // EDIT THIS FILE to update menu categories, dish names, dietary tags and prices.
 // type: "veg", "non-veg", or "other". Add one option per size/variant.
+// An option may have its own "type" when it differs from the dish (e.g. Non-Veg pasta).
 const MENU_DATA = [
   {
     "name": "Popular – Veg",
@@ -2011,7 +2012,8 @@ const MENU_DATA = [
           },
           {
             "price": 330,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2025,7 +2027,8 @@ const MENU_DATA = [
           },
           {
             "price": 310,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2039,7 +2042,8 @@ const MENU_DATA = [
           },
           {
             "price": 310,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2053,7 +2057,8 @@ const MENU_DATA = [
           },
           {
             "price": 370,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2067,7 +2072,8 @@ const MENU_DATA = [
           },
           {
             "price": 330,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2081,7 +2087,8 @@ const MENU_DATA = [
           },
           {
             "price": 310,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       },
@@ -2095,7 +2102,8 @@ const MENU_DATA = [
           },
           {
             "price": 370,
-            "label": "Non-Veg"
+            "label": "Non-Veg",
+            "type": "non-veg"
           }
         ]
       }
@@ -3086,7 +3094,8 @@ const MENU_DATA = [
         "options": [
           {
             "price": 260,
-            "label": "Veg"
+            "label": "Veg",
+            "type": "veg"
           },
           {
             "price": 360,
@@ -3467,8 +3476,18 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Egg / Mushroom / Gobi Manchurian",
+        "name": "Mushroom / Gobi Manchurian",
         "type": "veg",
+        "options": [
+          {
+            "price": 270,
+            "label": ""
+          }
+        ]
+      },
+      {
+        "name": "Egg Manchurian",
+        "type": "non-veg",
         "options": [
           {
             "price": 270,
@@ -3508,6 +3527,10 @@ const MENU_DATA = [
             "price": 330,
             "label": "8 pcs"
           }
+        ],
+        "types": [
+          "veg",
+          "non-veg"
         ]
       }
     ]
