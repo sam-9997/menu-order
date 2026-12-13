@@ -18,6 +18,7 @@
   const cartCount = document.getElementById("cart-count");
   const cart = new Map();
   const lastAdded = new Map();
+  let shownCount = 0;
   const slots = [];
   const menuTools = document.querySelector(".menu-tools");
   const intro = document.querySelector(".intro");
@@ -41,16 +42,24 @@
   }
   function getCount() { return [...cart.values()].reduce((sum, line) => sum + line.quantity, 0); }
   function dishLines(dish) { return [...cart.values()].filter((line) => line.dish === dish); }
-  const NON_VEG_WORDS = /non[- ]?veg|chicken|fish|prawn|mutton|egg/i;
   function selectedDiet() { return document.querySelector('input[name="diet-filter"]:checked')?.value || "all"; }
-  function blockedByDiet(text, type) {
-    return selectedDiet() === "veg" && (type ? type === "non-veg" : NON_VEG_WORDS.test(text));
+  /* In a dish sold both ways, only the options matching the Veg / Non-Veg filter can be picked. */
+  function optionKind(item, option) { return option.type || (item.types ? "" : item.type); }
+  function choiceKind(text) { return /non[- ]?veg/i.test(text) ? "non-veg" : /^veg$/i.test(text) ? "veg" : ""; }
+  function blockedByDiet(kind) {
+    const diet = selectedDiet();
+    return diet !== "all" && (kind === "veg" || kind === "non-veg") && kind !== diet;
+  }
+  function priceText(item) {
+    const allowed = item.options.filter((o) => !blockedByDiet(optionKind(item, o)));
+    const list = (allowed.length ? allowed : item.options).map((o) => Number(o.price));
+    return new Set(list).size > 1 ? `From ${money(Math.min(...list))}` : money(list[0]);
   }
   function dietTypes(item) { return item.types || [...new Set(item.options.map((o) => o.type || item.type))]; }
 
   function findAddon(ref) {
     for (const category of MENU_DATA) {
-      const item = category.items.find((entry) => entry.name === ref.dish);
+      const item = category.items.find((entry) => entry.name === ref.dish && !entry.soldOut);
       if (!item) continue;
       const option = ref.option ? item.options.find((o) => o.label === ref.option) : item.options[0];
       if (option) return { name: ref.option ? `${item.name} (${ref.option})` : item.name, price: Number(option.price) };
@@ -68,6 +77,13 @@
   }
 
   function updateCartButton() {
+    viewOrder.hidden = getCount() === 0 || !orderScreen.hidden;
+    if (getCount() > shownCount && !viewOrder.hidden) {
+      viewOrder.classList.remove("bump");
+      void viewOrder.offsetWidth; // restarts the animation
+      viewOrder.classList.add("bump");
+    }
+    shownCount = getCount();
     cartCount.textContent = `${getCount()} ${getCount() === 1 ? "item" : "items"} added`;
     viewOrder.hidden = getCount() === 0 || !orderScreen.hidden;
     // Leaves room under the last dish so the floating button never covers it.
@@ -94,7 +110,7 @@
         const dish = slots.map((s) => s.dish).find((d) => d.category === saved.category && d.item.name === saved.name);
         const option = dish?.item.options[saved.selection.optionIndex];
         // Skip anything that has since changed in the menu.
-        if (!option || (option.label || "") !== saved.label) return;
+        if (!option || dish.item.soldOut || (option.label || "") !== saved.label) return;
         if (!saved.selection.addonNames.every((n) => dish.addons.some((a) => a.name === n))) return;
         addLine(dish, saved.selection, saved.quantity);
       });
@@ -148,6 +164,7 @@
     const lines = dishLines(dish);
     const total = lines.reduce((sum, line) => sum + line.quantity, 0);
     const name = displayName(dish.item);
+    if (dish.item.soldOut) return makeElement("span", "sold-out-label", "Sold out");
     if (!total) {
       const wrap = makeElement("div", "dish-action");
       const add = makeElement("button", "add-button", "+ Add");
@@ -205,17 +222,14 @@
     const { options } = dish.item;
     // An item already in the order stays editable whatever the menu filter says.
     const blocked = editing ? () => false : blockedByDiet;
-
-    const wantsNonVeg = selectedDiet() === "non-veg";
-    const preferred = wantsNonVeg ? options.findIndex((o) => (o.type || dish.item.type) === "non-veg") : -1;
-    const firstAllowed = preferred >= 0 ? preferred : options.findIndex((o) => !blocked(o.label, o.type));
+    const firstAllowed = options.findIndex((o) => !blocked(optionKind(dish.item, o)));
     const optionRows = options.length > 1 ? options.map((o, i) =>
-      choiceRow("radio", "variant", o.label, money(o.price), i === (previous ? previous.optionIndex : firstAllowed), blocked(o.label, o.type))) : [];
+      choiceRow("radio", "variant", o.label, money(o.price), i === (previous ? previous.optionIndex : firstAllowed), blocked(optionKind(dish.item, o)))) : [];
     if (optionRows.length) form.append(group("Choose an option", "Pick one", optionRows));
 
-    const firstChoice = (wantsNonVeg && dish.choices.find((c) => c === "Non-Veg")) || dish.choices.find((c) => !blocked(c));
+    const firstChoice = dish.choices.find((c) => !blocked(choiceKind(c)));
     const choiceRows = dish.choices.map((c) =>
-      choiceRow("radio", "choice", c, "", c === (previous ? previous.choice : firstChoice), blocked(c)));
+      choiceRow("radio", "choice", c, "", c === (previous ? previous.choice : firstChoice), blocked(choiceKind(c))));
     if (choiceRows.length) form.append(group("Choose your preference", "Pick one", choiceRows));
 
     const addonRows = dish.addons.map((a) =>
@@ -233,7 +247,7 @@
       const selection = read();
       const option = options[selection.optionIndex];
       confirm.disabled = !option || (choiceRows.length > 0 && !selection.choice);
-      if (!option) { confirm.textContent = "Not available in Veg"; return; }
+      if (!option) { confirm.textContent = "Not available with this filter"; return; }
       const extra = dish.addons.filter((a) => selection.addonNames.includes(a.name)).reduce((s, a) => s + a.price, 0);
       const quantity = editing ? editing.quantity : 1;
       confirm.textContent = `${editing ? "Update item" : "Add item"} · ${money((Number(option.price) + extra) * quantity)}`;
@@ -293,11 +307,10 @@
         nameWrap.append(makeElement("span", "dish-name", wrappable(displayName(item))));
         const dish = buildDish(item, category.name, `${categoryIndex}-${itemIndex}`);
         const prices = makeElement("div", "price-list");
-        item.options.forEach((option) => {
-          const text = option.label ? `${option.label} · ${money(option.price)}` : money(option.price);
-          prices.append(makeElement("span", "price-label", text));
-        });
+        prices.append(makeElement("span", "price-label", priceText(item)));
         const info = makeElement("div", "item-info");
+        if (item.soldOut) row.classList.add("sold-out");
+        if (item.tag) info.append(makeElement("span", "dish-tag", `★ ${item.tag}`));
         info.append(nameWrap, prices);
         const slot = makeElement("div", "item-action");
         slot.append(buildMenuControls(dish));
@@ -339,6 +352,9 @@
       }
     });
     emptyState.hidden = visibleCount > 0;
+    slots.forEach(({ dish, slot }) => {
+      slot.closest(".menu-item").querySelector(".price-label").textContent = priceText(dish.item);
+    });
   }
 
   function syncMenuControls() {
@@ -349,14 +365,8 @@
     });
   }
 
-  function renderTotals(subtotal) {
-    orderTotals.replaceChildren();
-    const addRow = (label, value, className = "order-total-row") => {
-      const row = makeElement("div", className);
-      row.append(makeElement("span", "", label), makeElement("strong", "", value));
-      orderTotals.append(row);
-    };
-    addRow("Subtotal", money(subtotal));
+  function calculateBill(subtotal) {
+    const rows = [["Subtotal", money(subtotal)]];
     const taxes = !TAX_CONFIG.enabled ? [] : TAX_CONFIG.type === "IGST"
       ? [["IGST", TAX_CONFIG.igst]]
       : [["CGST", TAX_CONFIG.cgst], ["SGST", TAX_CONFIG.sgst]];
@@ -364,19 +374,55 @@
     taxes.forEach(([name, rate]) => {
       const amount = Math.round(subtotal * rate) / 100;
       total += amount;
-      addRow(`${name} (${rate}%)`, money(amount), "order-tax-row");
+      rows.push([`${name} (${rate}%)`, money(amount)]);
     });
     total = Math.round(total * 100) / 100;
     if (TAX_CONFIG.roundOff) {
       const rounded = Math.round(total);
       const difference = Math.round((rounded - total) * 100) / 100;
-      if (difference) addRow("Round off", `${difference > 0 ? "+" : "−"}${money(Math.abs(difference))}`, "order-tax-row");
+      if (difference) rows.push(["Round off", `${difference > 0 ? "+" : "−"}${money(Math.abs(difference))}`]);
       total = rounded;
     }
-    if (taxes.length) addRow("Total", money(total), "order-total-row grand-total");
-    const notes = [taxes.length ? "The final bill from the restaurant applies." : "Taxes are not included in the prices shown above."];
-    if (taxes.length && TAX_CONFIG.gstin) notes.push(`GSTIN: ${TAX_CONFIG.gstin}`);
-    orderTotals.append(makeElement("p", "tax-note", notes.join(" ")));
+    return { rows, total };
+  }
+
+  /* Plain-text order for copying. */
+  function orderText() {
+    const items = [...cart.values()].map((line, index) => {
+      const description = lineDescription(line);
+      return `${index + 1}. ${displayName(line.dish.item)}${description ? ` (${description})` : ""} x ${line.quantity}`;
+    });
+    return ["Sodium by Pearl Heights - Order request", "", ...items, "",
+      "Name:", "Phone:", "", "Bill will be provided by the restaurant."].join("\n");
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* try the older way */ }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.className = "sr-only";
+    document.body.append(area);
+    area.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch { /* not supported */ }
+    area.remove();
+    return copied;
+  }
+
+  function renderTotals(subtotal) {
+    orderTotals.replaceChildren();
+    const addRow = (label, value, className = "order-total-row") => {
+      const row = makeElement("div", className);
+      row.append(makeElement("span", "", label), makeElement("strong", "", value));
+      orderTotals.append(row);
+    };
+    const { rows, total } = calculateBill(subtotal);
+    rows.forEach(([label, value], index) => addRow(label, value, index ? "order-tax-row" : "order-total-row"));
+    const taxed = TAX_CONFIG.enabled;
+    if (taxed) addRow("Estimated total", money(total), "order-total-row grand-total");
+    if (!taxed) orderTotals.append(makeElement("p", "tax-note", "Taxes are not included in the prices shown above."));
+    else if (TAX_CONFIG.gstin) orderTotals.append(makeElement("p", "tax-note", `GSTIN: ${TAX_CONFIG.gstin}`));
   }
 
   function renderOrder() {
@@ -407,6 +453,9 @@
     });
     renderTotals(subtotal);
     document.getElementById("waiter-note").hidden = !cart.size;
+    document.getElementById("share-box").hidden = !cart.size;
+    document.getElementById("disclaimer").hidden = !cart.size;
+    document.getElementById("copy-status").textContent = "";
   }
 
   function showOrder() {
@@ -449,6 +498,36 @@
 
   // Tapping the dimmed background closes the popup.
   sheet.addEventListener("click", (event) => { if (event.target === sheet) sheet.close(); });
+  document.getElementById("copy-order").addEventListener("click", async () => {
+    const copied = await copyText(orderText());
+    document.getElementById("copy-status").textContent = copied
+      ? "✓ Order copied. Paste it in a message to our staff."
+      : "Could not copy. Please take a screenshot of your order instead.";
+  });
+  function renderHotelInfo() {
+    const { phone, address, hours, fssai } = HOTEL_INFO;
+    const dial = `tel:${phone.replace(/[^+\d]/g, "")}`;
+    if (phone) {
+      const call = document.getElementById("call-hotel");
+      call.href = dial;
+      call.textContent = `📞 Call ${phone}`;
+      call.hidden = false;
+    }
+    if (!(phone || address || hours || fssai)) return;
+    const footer = document.getElementById("site-footer");
+    footer.append(makeElement("p", "footer-brand", "SODIUM"));
+    if (address) footer.append(makeElement("p", "", address));
+    if (hours) footer.append(makeElement("p", "", `Open: ${hours}`));
+    if (phone) {
+      const link = makeElement("a", "", phone);
+      link.href = dial;
+      footer.append(link);
+    }
+    if (fssai) footer.append(makeElement("p", "", `FSSAI Lic. No. ${fssai}`));
+    footer.hidden = false;
+  }
+
+  renderHotelInfo();
   renderMenu();
   restoreCart();
   search.addEventListener("input", applyFilters);

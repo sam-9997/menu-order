@@ -21,6 +21,7 @@
       <p class="eyebrow">GOOD FOOD, GOOD TIMES</p>
       <h2 id="menu-heading">Our Menu</h2>
       <p>Explore our selection of favourites, freshly prepared for you.</p>
+      <p class="availability-note">ⓘ All items are subject to availability.</p>
     </section>
 
     <section class="menu-tools" aria-label="Menu filters">
@@ -45,7 +46,7 @@
         <span class="eyebrow">YOUR SELECTION</span>
       </div>
       <h2 id="order-heading">Your Order</h2>
-      <p class="order-intro">Your order is not placed yet. Check your items, then call the waiter.</p>
+      <p class="order-intro">Your order is not placed yet. Check your items, then call the waiter or copy your order.</p>
       <div id="order-items" class="order-items"></div>
       <button id="show-menu-again" class="add-more-button" type="button">
         <span class="add-more-icon" aria-hidden="true">+</span>
@@ -53,17 +54,30 @@
         <span aria-hidden="true">›</span>
       </button>
       <div id="order-totals"></div>
+      <div id="disclaimer">
+        <p class="disclaimer"><strong>This is not a bill.</strong> It is only to help you view the menu and keep track of your selection. Your bill will be issued by the restaurant.</p>
+      </div>
       <div id="waiter-note" class="waiter-note">
         <span class="waiter-bell" aria-hidden="true">🔔</span>
-        <h3>Please call the waiter</h3>
+        <h3>At the restaurant? Call the waiter</h3>
         <ol>
           <li>Call a waiter to your table.</li>
           <li>Show them this screen.</li>
           <li>Confirm your order with them.</li>
         </ol>
       </div>
+      <div id="share-box" class="share-box">
+        <h3>🏠 Ordering from home?</h3>
+        <p>Copy your order and send it to our hotel staff. It is confirmed only after they reply.</p>
+        <div class="share-actions">
+          <a id="call-hotel" class="call-button" hidden></a>
+          <button id="copy-order" class="copy-button" type="button">📋 Copy order</button>
+        </div>
+        <p id="copy-status" class="copy-status" role="status"></p>
+      </div>
     </section>
   </main>
+  <footer id="site-footer" class="site-footer" hidden></footer>
 
   <div id="category-backdrop" class="category-backdrop" hidden></div>
   <div class="bottom-dock">

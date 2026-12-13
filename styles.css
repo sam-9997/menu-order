@@ -328,3 +328,55 @@ body.has-order-button { padding-bottom: calc(160px + env(safe-area-inset-bottom,
 .order-dish { font-size: 20px; }
 .order-variant { justify-self: start; padding: 4px 10px; border-radius: 8px; background: #d9b45c24; color: var(--text); font: 600 17px/1.45 Arial, sans-serif; }
 .order-price { font-size: 15px; }
+
+/* Disclaimer and copy order */
+.disclaimer { margin: 16px 0 0; padding: 12px 14px; border-left: 4px solid var(--gold); border-radius: 6px; background: #d9b45c1f; color: var(--text); font: 15px/1.5 Arial, sans-serif; }
+.disclaimer strong { color: #ffe29a; }
+.share-box { margin-top: 16px; padding: 18px 16px; border: 2px solid var(--gold-soft); border-radius: 14px; text-align: center; font: 15px/1.5 Arial, sans-serif; }
+.share-box h3 { margin: 0 0 4px; color: #ffe29a; font-size: 19px; }
+.share-box p { margin: 0 0 12px; }
+.copy-button { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 50px; border-radius: 10px; cursor: pointer; font: 700 16px Arial, sans-serif; }
+.copy-button { border: 2px solid var(--gold); background: transparent; color: var(--gold); }
+.share-box .copy-status { margin: 8px 0 0; color: #7be39f; }
+.copy-status:empty { display: none; }
+.item-info .price-label { font-size: 15px; }
+@media print { .share-box { display: none; } }
+.intro .availability-note { display: inline-block; margin: 12px 0 0; padding: 7px 14px; border: 1px solid var(--gold-soft); border-radius: 20px; background: #d9b45c1f; color: var(--text); font: 14px/1.4 Arial, sans-serif; }
+
+/* Compact header and introduction, so dishes appear sooner */
+.site-header { padding: 16px 16px 14px; }
+.site-header::before, .site-header::after { top: 10px; bottom: 10px; }
+.site-header h1 { font-size: clamp(32px, 6vw, 46px); }
+.tagline { margin-top: 6px; }
+.intro { padding: 14px 0 8px; }
+.intro h2 { margin: 0; font-size: 26px; }
+.intro > .eyebrow, .intro > h2 + p { display: none; }
+.intro .availability-note { margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .site-header { padding: 12px 12px 10px; }
+  .site-header .eyebrow, .byline { font-size: 10px; }
+  .tagline { font-size: 13px; }
+  .tagline span { display: inline; height: auto; }
+}
+
+/* Veg (circle) and non-veg (triangle) symbols */
+.diet-dot.veg, .diet-dot.non-veg, .diet-filters .diet-dot.veg, .diet-filters .diet-dot.non-veg {
+  display: inline-grid; place-items: center; flex: 0 0 16px; width: 16px; height: 16px; margin-top: 4px;
+  border: 2px solid; border-radius: 2px; background: #fff;
+}
+.diet-dot.veg { color: #16803a; }
+.diet-dot.non-veg { color: #9a3412; }
+.diet-filters .diet-dot.veg, .diet-filters .diet-dot.non-veg { margin: 0; }
+.diet-dot.veg::after, .diet-dot.non-veg::after { content: ""; width: 8px; height: 8px; background: currentColor; }
+.diet-dot.veg::after { border-radius: 50%; }
+.diet-dot.non-veg::after { clip-path: polygon(50% 5%, 100% 95%, 0 95%); }
+
+/* Dish tags, sold out, hotel contact and the "added" effect */
+.dish-tag { display: inline-block; margin: 0 0 3px 24px; color: #ffb454; font: 700 12px Arial, sans-serif; }
+.sold-out .item-info { opacity: .45; }
+.sold-out-label { padding: 7px 10px; border: 1px solid var(--muted); border-radius: 18px; color: var(--muted); font: 700 12px Arial, sans-serif; white-space: nowrap; }
+.share-actions { display: grid; gap: 10px; }
+.call-button { display: flex; justify-content: center; align-items: center; min-height: 50px; border-radius: 10px; background: var(--gold); color: #21190b; font: 700 16px Arial, sans-serif; text-decoration: none; }
+.view-order.bump { animation: bump .45s ease; }
+@keyframes bump { 40% { transform: scale(1.04); filter: brightness(1.18); } }
+@media (prefers-reduced-motion: reduce) { .view-order.bump { animation: none; } }

@@ -10,6 +10,14 @@ const TAX_CONFIG = {
   gstin: ""             // your GSTIN; shown on the order screen when filled in
 };
 
+/* Hotel details for the footer and the "Call us" button. Empty entries are not shown. */
+const HOTEL_INFO = {
+  phone: "",   // e.g. "+91 XXXXX XXXXX"
+  address: "",
+  hours: "",   // e.g. "11 AM - 11 PM"
+  fssai: ""    // FSSAI licence number
+};
+
 /* Add-ons offered in the popup.
    Each add-on points to a dish in menu-data.js, so its price is maintained in one place.
    "match" is tested against the category name and/or the dish name. */
@@ -28,12 +36,10 @@ const ADDON_RULES = [
 
 /* Required "pick one" choices that do not change the price. Key = exact dish name. */
 const DISH_CHOICES = {
-  "Cream of Soup (Mushroom/Broccoli/Corn)": ["Mushroom", "Broccoli", "Corn"],
+  "Cream of Soup (Mushroom/Corn)": ["Mushroom", "Corn"],
   "Non-Veg Classic Soup (Chicken/Prawn/Mutton)": ["Chicken", "Prawn", "Mutton"],
   "Mushroom / Corn / Baby Corn / Paneer Salt N Pepper": ["Mushroom", "Corn", "Baby Corn", "Paneer"],
   "Veg / Paneer Hyderabadi": ["Veg", "Paneer"],
-  "Thai Green / Red Curry Veg": ["Green", "Red"],
-  "Thai Green / Red Curry Non-Veg": ["Green", "Red"],
   "Spaghetti Pasta (White/Red/Mix)": ["White sauce", "Red sauce", "Mix sauce"],
   "Papad (Roasted/Fry)": ["Roasted", "Fry"],
   "Masala Papad (Roasted/Fry)": ["Roasted", "Fry"],

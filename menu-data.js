@@ -1,5 +1,6 @@
 // EDIT THIS FILE to update menu categories, dish names, dietary tags and prices.
 // type: "veg", "non-veg", or "other". Add one option per size/variant.
+// Add "soldOut": true to stop orders for a dish, or "tag": "Bestseller" to label it.
 // An option may have its own "type" when it differs from the dish (e.g. Non-Veg pasta).
 const MENU_DATA = [
   {
@@ -133,7 +134,8 @@ const MENU_DATA = [
             "price": 510,
             "label": ""
           }
-        ]
+        ],
+        "tag": "Chef's Special"
       },
       {
         "name": "Combo Special Sizzler (Veg)",
@@ -171,11 +173,21 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Cream of Soup (Mushroom/Broccoli/Corn)",
+        "name": "Cream of Soup (Mushroom/Corn)",
         "type": "veg",
         "options": [
           {
             "price": 160,
+            "label": ""
+          }
+        ]
+      },
+      {
+        "name": "Cream of Broccoli Soup",
+        "type": "veg",
+        "options": [
+          {
+            "price": 180,
             "label": ""
           }
         ]
@@ -258,7 +270,8 @@ const MENU_DATA = [
             "price": 140,
             "label": ""
           }
-        ]
+        ],
+        "tag": "Chef's Special"
       },
       {
         "name": "Cream of Chicken Soup",
@@ -308,7 +321,8 @@ const MENU_DATA = [
             "price": 200,
             "label": ""
           }
-        ]
+        ],
+        "tag": "Chef's Special"
       },
       {
         "name": "Chicken Egg Drop Soup",
@@ -678,7 +692,8 @@ const MENU_DATA = [
             "price": 420,
             "label": ""
           }
-        ]
+        ],
+        "tag": "Chef's Special"
       },
       {
         "name": "Chicken Tikka",
@@ -778,7 +793,8 @@ const MENU_DATA = [
             "price": 770,
             "label": ""
           }
-        ]
+        ],
+        "tag": "Chef's Special"
       },
       {
         "name": "Seafood Tandoori Platter (Fish & Prawns)",
@@ -940,7 +956,7 @@ const MENU_DATA = [
         "type": "veg",
         "options": [
           {
-            "price": 290,
+            "price": 310,
             "label": ""
           }
         ]
@@ -1371,26 +1387,6 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Thai Green / Red Curry Veg",
-        "type": "veg",
-        "options": [
-          {
-            "price": 260,
-            "label": ""
-          }
-        ]
-      },
-      {
-        "name": "Thai Green / Red Curry Non-Veg",
-        "type": "non-veg",
-        "options": [
-          {
-            "price": 300,
-            "label": ""
-          }
-        ]
-      },
-      {
         "name": "Hakka Noodles Veg",
         "type": "veg",
         "options": [
@@ -1716,14 +1712,6 @@ const MENU_DATA = [
         "type": "veg",
         "options": [
           {
-            "price": 100,
-            "label": "Mini"
-          },
-          {
-            "price": 190,
-            "label": "Small"
-          },
-          {
             "price": 240,
             "label": "Med 8\""
           },
@@ -1737,14 +1725,6 @@ const MENU_DATA = [
         "name": "Mexican Cheese Pizza",
         "type": "veg",
         "options": [
-          {
-            "price": 129,
-            "label": "Mini"
-          },
-          {
-            "price": 190,
-            "label": "Small"
-          },
           {
             "price": 310,
             "label": "Med 8\""
@@ -1760,14 +1740,6 @@ const MENU_DATA = [
         "type": "veg",
         "options": [
           {
-            "price": 129,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
-          {
             "price": 310,
             "label": "Med 8\""
           },
@@ -1781,14 +1753,6 @@ const MENU_DATA = [
         "name": "Paneer Delight Pizza",
         "type": "veg",
         "options": [
-          {
-            "price": 129,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
           {
             "price": 310,
             "label": "Med 8\""
@@ -1804,14 +1768,6 @@ const MENU_DATA = [
         "type": "veg",
         "options": [
           {
-            "price": 119,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
-          {
             "price": 240,
             "label": "Med 8\""
           },
@@ -1825,14 +1781,6 @@ const MENU_DATA = [
         "name": "Corn Cheese Pizza",
         "type": "veg",
         "options": [
-          {
-            "price": 119,
-            "label": "Mini"
-          },
-          {
-            "price": 190,
-            "label": "Small"
-          },
           {
             "price": 240,
             "label": "Med 8\""
@@ -1848,14 +1796,6 @@ const MENU_DATA = [
         "type": "veg",
         "options": [
           {
-            "price": 129,
-            "label": "Mini"
-          },
-          {
-            "price": 190,
-            "label": "Small"
-          },
-          {
             "price": 310,
             "label": "Med 8\""
           },
@@ -1869,14 +1809,6 @@ const MENU_DATA = [
         "name": "Paneer Chilli Pizza",
         "type": "veg",
         "options": [
-          {
-            "price": 129,
-            "label": "Mini"
-          },
-          {
-            "price": 190,
-            "label": "Small"
-          },
           {
             "price": 310,
             "label": "Med 8\""
@@ -1892,14 +1824,6 @@ const MENU_DATA = [
         "type": "non-veg",
         "options": [
           {
-            "price": 140,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
-          {
             "price": 390,
             "label": "Med 8\""
           },
@@ -1913,14 +1837,6 @@ const MENU_DATA = [
         "name": "Chicken Delight Pizza",
         "type": "non-veg",
         "options": [
-          {
-            "price": 140,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
           {
             "price": 390,
             "label": "Med 8\""
@@ -1936,14 +1852,6 @@ const MENU_DATA = [
         "type": "non-veg",
         "options": [
           {
-            "price": 140,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
-          {
             "price": 390,
             "label": "Med 8\""
           },
@@ -1958,14 +1866,6 @@ const MENU_DATA = [
         "type": "non-veg",
         "options": [
           {
-            "price": 140,
-            "label": "Mini"
-          },
-          {
-            "price": 210,
-            "label": "Small"
-          },
-          {
             "price": 390,
             "label": "Med 8\""
           },
@@ -1979,14 +1879,6 @@ const MENU_DATA = [
         "name": "Special Non-Veg Mix Pizza",
         "type": "non-veg",
         "options": [
-          {
-            "price": 170,
-            "label": "Mini"
-          },
-          {
-            "price": 260,
-            "label": "Small"
-          },
           {
             "price": 430,
             "label": "Med 8\""
@@ -2558,16 +2450,6 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Cheese Corn Ball",
-        "type": "veg",
-        "options": [
-          {
-            "price": 230,
-            "label": ""
-          }
-        ]
-      },
-      {
         "name": "Crispy Potato Bites",
         "type": "veg",
         "options": [
@@ -3019,16 +2901,6 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Chilli Chicken",
-        "type": "non-veg",
-        "options": [
-          {
-            "price": 360,
-            "label": ""
-          }
-        ]
-      },
-      {
         "name": "Chicken Coriander / Tikka Masala",
         "type": "non-veg",
         "options": [
@@ -3388,16 +3260,6 @@ const MENU_DATA = [
         ]
       },
       {
-        "name": "Palak Paneer",
-        "type": "veg",
-        "options": [
-          {
-            "price": 310,
-            "label": ""
-          }
-        ]
-      },
-      {
         "name": "Aloo Palak",
         "type": "veg",
         "options": [
@@ -3491,16 +3353,6 @@ const MENU_DATA = [
         "options": [
           {
             "price": 270,
-            "label": ""
-          }
-        ]
-      },
-      {
-        "name": "Cream of Broccoli Soup",
-        "type": "veg",
-        "options": [
-          {
-            "price": 180,
             "label": ""
           }
         ]

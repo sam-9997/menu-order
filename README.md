@@ -44,7 +44,14 @@ To add a category, copy a category object in the array:
 ```
 
 ## Customer order flow
-Guests tap **Add** beside a dish. Dishes with sizes, choices or add-ons open a popup. Tapping **+** again offers **Repeat last** or **Add new**. **View order** shows each variation separately, with subtotal, tax and total. Nothing is sent to staff; the guest shows the screen to the waiter. The order is kept if the page is refreshed, and cleared when the tab is closed.
+Guests tap **Add** beside a dish. Dishes with sizes, choices or add-ons open a popup. Tapping **+** again offers **Repeat last** or **Add new**. **View order** shows each variation separately, with subtotal, tax and total. Nothing is sent automatically; the guest shows the screen to the waiter or copies the order and sends it. The order is kept if the page is refreshed, and cleared when the tab is closed.
+
+## Ordering from home
+The order screen has **Copy order**, so a guest can paste the order into a message to your staff.
+
+## Hotel details, sold out and tags
+- Fill in `HOTEL_INFO` in `config.js` to show the footer and the **Call** button.
+- In `menu-data.js`, add `"soldOut": true` or `"tag": "Bestseller"` to a dish.
 
 ## Tax, add-ons and choices
 Edit `config.js`:
