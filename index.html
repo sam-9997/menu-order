@@ -16,6 +16,16 @@
     <p class="tagline">Multi Cuisine Restaurant <span>·</span> Flavours that unite</p>
   </header>
 
+  <div id="quick-bar" class="quick-bar" hidden>
+    <button id="quick-search" class="quick-search" type="button" aria-label="Search menu">🔍</button>
+    <strong id="current-category"></strong>
+    <div class="quick-diet" role="group" aria-label="Filter dishes by type">
+      <button type="button" data-diet="all">All</button>
+      <button type="button" data-diet="veg" aria-label="Veg only"><i class="diet-dot veg"></i></button>
+      <button type="button" data-diet="non-veg" aria-label="Non-veg only"><i class="diet-dot non-veg"></i></button>
+    </div>
+  </div>
+
   <main>
     <section class="intro" aria-labelledby="menu-heading">
       <p class="eyebrow">GOOD FOOD, GOOD TIMES</p>
@@ -46,7 +56,7 @@
         <span class="eyebrow">YOUR SELECTION</span>
       </div>
       <h2 id="order-heading">Your Order</h2>
-      <p class="order-intro">Your order is not placed yet. Check your items, then call the waiter or copy your order.</p>
+      <p id="order-intro" class="order-intro">Your order is not placed yet. Check your items, then call the waiter or copy your order.</p>
       <div id="order-items" class="order-items"></div>
       <button id="show-menu-again" class="add-more-button" type="button">
         <span class="add-more-icon" aria-hidden="true">+</span>
@@ -57,9 +67,13 @@
       <div id="disclaimer">
         <p class="disclaimer"><strong>This is not a bill.</strong> It is only to help you view the menu and keep track of your selection. Your bill will be issued by the restaurant.</p>
       </div>
+      <div id="order-tabs" class="order-tabs" role="group" aria-label="Where are you ordering from?">
+        <button type="button" data-mode="dine">🍽️ Dine-in</button>
+        <button type="button" data-mode="home">🏠 From home</button>
+      </div>
       <div id="waiter-note" class="waiter-note">
         <span class="waiter-bell" aria-hidden="true">🔔</span>
-        <h3>At the restaurant? Call the waiter</h3>
+        <h3>Please call the waiter</h3>
         <ol>
           <li>Call a waiter to your table.</li>
           <li>Show them this screen.</li>
@@ -67,7 +81,7 @@
         </ol>
       </div>
       <div id="share-box" class="share-box">
-        <h3>🏠 Ordering from home?</h3>
+        <h3>Ordering from home</h3>
         <p>Copy your order and send it to our hotel staff. It is confirmed only after they reply.</p>
         <div class="share-actions">
           <a id="call-hotel" class="call-button" hidden></a>

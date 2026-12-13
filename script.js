@@ -12,6 +12,8 @@
   const orderItems = document.getElementById("order-items");
   const orderTotals = document.getElementById("order-totals");
   const sheet = document.getElementById("sheet");
+  const quickBar = document.getElementById("quick-bar");
+  const currentCategory = document.getElementById("current-category");
   const backdrop = document.getElementById("category-backdrop");
   const toggleLabel = document.getElementById("category-toggle-label");
   const viewOrder = document.getElementById("view-order");
@@ -290,12 +292,47 @@
     openSheet(displayName(dish.item), body, actions);
   }
 
+  function setCollapsed(section, collapsed) {
+    section.classList.toggle("collapsed", collapsed);
+    section.querySelector(".section-toggle").setAttribute("aria-expanded", String(!collapsed));
+    updateQuickBar();
+  }
+
+  /* Slim bar shown once search and filters have scrolled away. */
+  let currentSection = null;
+  function updateQuickBar() {
+    const show = orderScreen.hidden && menuTools.getBoundingClientRect().bottom < 0;
+    quickBar.hidden = !show;
+    const sections = [...content.querySelectorAll(".menu-section:not([hidden])")];
+    currentSection = sections.filter((section) => section.getBoundingClientRect().top <= 90).pop() || sections[0] || null;
+    currentCategory.textContent = currentSection?.dataset.title || "Menu";
+    nav.querySelectorAll("button").forEach((button) => button.classList.toggle("active", button.dataset.target === currentSection?.id));
+    quickBar.querySelectorAll("[data-diet]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.diet === selectedDiet())));
+  }
+
+  let orderMode = "dine";
+  try { orderMode = sessionStorage.getItem("sodium-mode") === "home" ? "home" : "dine"; } catch { /* storage blocked */ }
+  function showOrderMode() {
+    const empty = !cart.size;
+    document.getElementById("order-tabs").hidden = empty;
+    document.getElementById("waiter-note").hidden = empty || orderMode !== "dine";
+    document.getElementById("share-box").hidden = empty || orderMode !== "home";
+    document.querySelectorAll("#order-tabs button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === orderMode)));
+    document.getElementById("order-intro").textContent = `Your order is not placed yet. Check your items, then ${orderMode === "dine" ? "call the waiter" : "copy your order"}.`;
+  }
+
   function renderMenu() {
     MENU_DATA.forEach((category, categoryIndex) => {
       const section = makeElement("section", "menu-section");
       section.id = `category-${categoryIndex}`;
       const heading = makeElement("h2", "section-heading");
-      heading.append(makeElement("span", "", category.name));
+      const toggle = makeElement("button", "section-toggle");
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.append(makeElement("span", "section-name", category.name), makeElement("i", "section-chevron"));
+      toggle.addEventListener("click", () => setCollapsed(section, !section.classList.contains("collapsed")));
+      heading.append(toggle);
+      section.dataset.title = category.name;
       section.append(heading);
 
       category.items.forEach((item, itemIndex) => {
@@ -326,6 +363,7 @@
       button.dataset.target = section.id;
       button.addEventListener("click", () => {
         setCategories(false);
+        setCollapsed(section, false);
         section.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       nav.append(button);
@@ -352,6 +390,7 @@
       }
     });
     emptyState.hidden = visibleCount > 0;
+    updateQuickBar();
     slots.forEach(({ dish, slot }) => {
       slot.closest(".menu-item").querySelector(".price-label").textContent = priceText(dish.item);
     });
@@ -436,14 +475,16 @@
       const details = makeElement("div", "order-line-details");
       details.append(makeElement("strong", "order-dish", wrappable(name)));
       const description = lineDescription(line);
-      if (description) details.append(makeElement("span", "order-variant", description));
-      details.append(makeElement("span", "order-price", `${money(line.price)} each`));
+      const meta = makeElement("div", "order-meta");
+      if (description) meta.append(makeElement("span", "order-variant", description));
+      details.append(meta);
+      if (line.quantity > 1) details.append(makeElement("span", "order-price", `${money(line.price)} each`));
       if (line.dish.customisable) {
         const edit = makeElement("button", "text-button edit-button", "Edit");
         edit.type = "button";
         edit.setAttribute("aria-label", `Edit ${name}`);
         edit.addEventListener("click", () => openCustomiser(line.dish, line));
-        details.append(edit);
+        meta.append(edit);
       }
       const addMore = () => line.dish.customisable ? openExisting(line.dish) : changeQuantity(key, 1);
       const controls = stepper(line.quantity, name, () => changeQuantity(key, -1), addMore);
@@ -452,8 +493,7 @@
       orderItems.append(row);
     });
     renderTotals(subtotal);
-    document.getElementById("waiter-note").hidden = !cart.size;
-    document.getElementById("share-box").hidden = !cart.size;
+    showOrderMode();
     document.getElementById("disclaimer").hidden = !cart.size;
     document.getElementById("copy-status").textContent = "";
   }
@@ -467,6 +507,7 @@
     content.hidden = true;
     emptyState.hidden = true;
     orderScreen.hidden = false;
+    quickBar.hidden = true;
     updateCartButton();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -530,21 +571,33 @@
   renderHotelInfo();
   renderMenu();
   restoreCart();
-  search.addEventListener("input", applyFilters);
+  search.addEventListener("input", () => {
+    content.querySelectorAll(".menu-section.collapsed").forEach((section) => setCollapsed(section, false));
+    applyFilters();
+  });
+  document.getElementById("quick-search").addEventListener("click", () => {
+    menuTools.scrollIntoView({ behavior: "instant", block: "start" });
+    search.focus({ preventScroll: true });
+  });
+  quickBar.querySelectorAll("[data-diet]").forEach((button) => button.addEventListener("click", () => {
+    const section = currentSection;
+    document.querySelector(`input[name="diet-filter"][value="${button.dataset.diet}"]`).checked = true;
+    applyFilters();
+    // Stay at the same place in the menu after filtering.
+    const target = section && !section.hidden ? section : content.querySelector(".menu-section:not([hidden])");
+    target?.scrollIntoView({ behavior: "instant", block: "start" });
+    updateQuickBar();
+  }));
+  document.querySelectorAll("#order-tabs button").forEach((button) => button.addEventListener("click", () => {
+    orderMode = button.dataset.mode;
+    try { sessionStorage.setItem("sodium-mode", orderMode); } catch { /* storage blocked */ }
+    showOrderMode();
+  }));
+  window.addEventListener("scroll", updateQuickBar, { passive: true });
   document.querySelectorAll('input[name="diet-filter"]').forEach((radio) => radio.addEventListener("change", applyFilters));
   viewOrder.addEventListener("click", showOrder);
   document.getElementById("back-to-menu").addEventListener("click", showMenu);
   document.getElementById("show-menu-again").addEventListener("click", showMenu);
   applyFilters();
   updateCartButton();
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        nav.querySelectorAll("button").forEach((button) => button.classList.toggle("active", button.dataset.target === entry.target.id));
-      });
-    }, { rootMargin: "-150px 0px -65% 0px" });
-    document.querySelectorAll(".menu-section").forEach((section) => observer.observe(section));
-  }
 })();

@@ -7,7 +7,7 @@
   --background: #12110f;
   --surface: #1b1915;
   --text: #f4eddf;
-  --muted: #aaa08e;
+  --muted: #d3c9b3;
   --veg: #55b86a;
   --nonveg: #df5149;
   --other: #b59a62;
@@ -380,3 +380,39 @@ body.has-order-button { padding-bottom: calc(160px + env(safe-area-inset-bottom,
 .view-order.bump { animation: bump .45s ease; }
 @keyframes bump { 40% { transform: scale(1.04); filter: brightness(1.18); } }
 @media (prefers-reduced-motion: reduce) { .view-order.bump { animation: none; } }
+
+/* Search and filters scroll away; a slim bar takes over */
+.menu-tools { position: static; }
+.menu-section { scroll-margin-top: 66px; }
+.quick-bar {
+  position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, calc((100vw - var(--page-width)) / 2)) 8px;
+  background: #1b1915; border-bottom: 1px solid var(--gold-soft); box-shadow: 0 6px 16px #0008;
+}
+.quick-bar strong { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--gold); font: 700 16px Arial, sans-serif; }
+.quick-bar button { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 9px; border: 1px solid #66552e; border-radius: 20px; background: transparent; color: var(--text); cursor: pointer; font: 700 13px Arial, sans-serif; }
+.quick-bar button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #21190b; }
+.quick-bar .diet-dot { margin: 0; }
+.quick-diet { display: flex; gap: 5px; }
+
+/* Collapsible categories */
+.section-heading span.section-name { padding: 0; background: none; border-radius: 0; }
+.section-heading::after { content: none; }
+.section-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: #d9b45c24; color: var(--gold); cursor: pointer; text-align: left; text-transform: uppercase; letter-spacing: inherit; font: 700 1em Georgia, serif; }
+.section-chevron { width: 9px; height: 9px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(-45deg); margin-top: 5px; }
+.collapsed .section-chevron { transform: rotate(135deg); margin-top: -4px; }
+.menu-section.collapsed .menu-item { display: none; }
+
+/* Dine-in / From home */
+.order-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 18px; padding: 5px; border: 1px solid var(--gold-soft); border-radius: 14px; }
+.order-tabs button { min-height: 46px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; font: 700 15px Arial, sans-serif; }
+.order-tabs button[aria-pressed="true"] { background: var(--gold); color: #21190b; }
+.order-tabs ~ .waiter-note, .order-tabs ~ .share-box { margin-top: 12px; }
+
+/* Compact order items */
+.order-line { padding: 11px 0; row-gap: 6px; }
+.order-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.order-meta:empty { display: none; }
+.order-meta .edit-button { padding: 6px 4px; }
+@media (max-width: 600px) { .order-line { row-gap: 6px; } .menu-section { scroll-margin-top: 66px; } }
+@media print { .quick-bar, .order-tabs { display: none !important; } .menu-section.collapsed .menu-item { display: flex; } }
