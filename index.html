@@ -1,410 +1,72 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Sodium by Pearl Heights – Order Menu</title>
-<meta name="claude:search" content="Interactive restaurant menu and ordering page for Sodium Cafe & Restaurant at Hotel Pearl Heights. Tap items to add them with quantity steppers, see a running total, then send the order by WhatsApp. Dark maroon and gold design with category tabs, veg filter and search; similar to a food-ordering app.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark">
-<style>
-:root{--bg:#14120e;--pn:#1d1a14;--gold:#d9b155;--g2:#8f7433;--cr:#f3ead7;--gr:#8d8676;--mar:#7a0f1d;--yel:#f2c230;--grn:#4caf50;--red:#d9342b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 112px)}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--cr);font:15px/1.35 Georgia,'Times New Roman',serif;padding-bottom:90px}
-header{background:var(--mar);border-bottom:2px solid var(--gold);text-align:center;padding:14px 12px 10px}
-header h1{margin:0;color:var(--gold);font-size:30px;letter-spacing:3px}header p{margin:2px 0 0;font-style:italic;color:var(--yel);font-size:13px}
-header small{display:block;color:var(--cr);font:11px sans-serif;letter-spacing:2px;margin-top:2px}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--g2);padding:8px 10px 6px}
-.row{display:flex;gap:8px;align-items:center}
-.bar input{flex:1;min-width:0;background:var(--pn);border:1px solid var(--g2);color:var(--cr);border-radius:20px;padding:8px 14px;font:14px sans-serif}
-.vt{font:12px sans-serif;color:var(--cr);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
-.tabs button{flex:none;background:var(--pn);color:var(--gold);border:1px solid var(--g2);border-radius:16px;padding:5px 12px;font:600 12px sans-serif;cursor:pointer}
-.tabs button.on{background:var(--yel);color:#14120e}
-main{max-width:720px;margin:0 auto;padding:0 12px}
-h2{display:inline-block;margin:22px 0 8px;background:var(--yel);color:#14120e;border-radius:14px;padding:3px 14px;font-size:14px;letter-spacing:1px;text-transform:uppercase}
-.it{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dotted var(--g2)}
-.it.hide{display:none}.nm{flex:1;display:flex;gap:8px;align-items:center}
-.dot{flex:none;width:9px;height:9px;border-radius:50%}.v .dot{background:var(--grn)}.n .dot{background:var(--red)}.x .dot{background:var(--g2)}
-.opts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.op{display:flex;align-items:center;gap:8px;font:13px sans-serif;color:var(--gold)}.op span{white-space:nowrap}
-.ctl button{border:0;cursor:pointer;font:700 13px sans-serif}
-.add{background:transparent;color:var(--yel);border:1px solid var(--yel)!important;border-radius:6px;padding:5px 14px}
-.st{display:inline-flex;align-items:center;background:var(--yel);border-radius:6px;color:#14120e;font:700 13px sans-serif}
-.st button{background:none;color:#14120e;padding:5px 10px}.st b{min-width:18px;text-align:center}
-.vo .n{display:none}
-#cb{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%);display:none}
-#cb button{width:100%;max-width:720px;margin:auto;display:flex;justify-content:space-between;background:var(--yel);color:#14120e;border:0;border-radius:12px;padding:14px 18px;font:700 15px sans-serif;cursor:pointer}
-#sh{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:none}
-#sh>div{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;max-width:720px;margin:auto;background:var(--pn);border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-#sh h3{margin:0 0 8px;color:var(--gold);display:flex;justify-content:space-between}#sh h3 button{background:none;border:0;color:var(--cr);font-size:24px;cursor:pointer}
-.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dotted var(--g2);font-size:14px}.ln small{display:block;color:var(--gr);font:11px sans-serif}.ln em{font:600 13px sans-serif;color:var(--gold);min-width:56px;text-align:right}
-.tot{display:flex;justify-content:space-between;font:700 18px sans-serif;color:var(--gold);padding:12px 0}
-#sh input,#sh textarea{width:100%;margin:4px 0;background:var(--bg);border:1px solid var(--g2);color:var(--cr);border-radius:8px;padding:9px;font:14px sans-serif}
-.act{display:flex;gap:8px;margin-top:8px}.act a,.act button{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:12px;font:700 14px sans-serif;cursor:pointer;border:0}
-.wa{background:#25d366;color:#05260f}.cp{background:var(--pn);color:var(--gold);border:1px solid var(--gold)!important}.cl{background:none;color:var(--gr);border:0}
-footer{text-align:center;color:var(--gr);font:12px sans-serif;padding:26px 12px}footer b{color:var(--gold)}
-</style></head><body>
-<header><h1>SODIUM</h1><small>BY PEARL HEIGHTS · HOTEL PEARL HEIGHTS</small><p>Multi Cuisine Restaurant · Flavours that unite</p></header>
-<div class="bar"><div class="row"><input id="q" type="search" placeholder="Search dishes…"><label class="vt"><input type="checkbox" id="vo" style="flex:none;width:auto"> Veg only</label></div><div class="tabs" id="tabs"></div></div>
-<main id="m"></main>
-<footer>Prices in INR · hotelpearlheights@gmail.com<br><b>7847973988 · 0663-2546666</b></footer>
-<div id="cb"><button id="cbb"><span id="cn"></span><span id="ct"></span></button></div>
-<div id="sh"><div><h3>Your Order <button id="x" aria-label="Close">×</button></h3><div id="ls"></div><div class="tot"><span>Total</span><span id="tt"></span></div>
-<input id="nm" placeholder="Your name"><input id="tb" placeholder="Room / table number"><textarea id="nt" rows="2" placeholder="Notes (spice level, allergies…)"></textarea>
-<div class="act"><a class="wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="cp" id="cp">Copy order</button></div><div class="act"><button class="cl" id="cc">Clear order</button></div></div></div>
-<script>
-const D=`#Popular – Veg
-v|Paneer Chilli|270
-v|Mushroom Chilli|260
-v|Babycorn Chilli|250
-#Popular – Non-Veg
-n|Chicken Fried Rice|230
-n|Non-Veg Mix Fried Rice|280
-n|Chicken Manchurian|330
-n|Chicken Ghee Roast|440
-#Sizzlers
-v|Paneer Shashalick Sizzler|355
-v|Veg Sizzler|355
-n|Oriental Non-Veg Sizzler|470
-v|Chinese Special Paneer Chilli Sizzler|385
-n|Chef Special Chicken Malibu Sizzler|510
-v|Combo Special Sizzler (Veg)|375
-n|Combo Special Sizzler (Non-Veg)|480
-#Soups
-v|Cream of Tomato Basil Soup|150
-v|Cream of Soup (Mushroom/Broccoli/Corn)|160
-v|Wonton Soup|150
-v|Veg Tom Yum Soup|150
-v|Veg Burnt Garlic Soup|140
-v|Veg Hot & Sour Soup|130
-v|Veg Manchow Soup|130
-v|Sweet Corn Soup|130
-v|Lemon Coriander Soup|130
-v|Chef Special Evergreen Russian Soup|140
-n|Cream of Chicken Soup|160
-n|Chicken Lung Fung Soup|160
-n|Chicken Burnt Garlic Soup|160
-n|Non-Veg Classic Soup (Chicken/Prawn/Mutton)|200
-n|Chef Special Non-Veg Soup|200
-n|Chicken Egg Drop Soup|160
-n|Chicken Wonton Soup|160
-n|Fish and Tofu Soup|160
-n|Chicken Tom Yum Soup|160
-n|Chicken Hot & Sour Soup|150
-n|Chicken Manchow Soup|150
-#Appetizers
-v|Mushroom / Corn / Baby Corn / Paneer Salt N Pepper|240
-v|Lovely Corn|240
-v|Veg Spring Roll|240
-v|Veg Manchurian|240
-v|Thread Paneer|290
-v|Jalapeno Pepper Ball|240
-v|Cheese Corn Ball|240
-v|Dragon Paneer|270
-v|Honey Chilly Potato|240
-v|Paneer Kung Pao|280
-n|Chicken Salt and Pepper|330
-n|Fish Chilly|330
-n|Chicken Chilly|360
-n|Fish Finger|330
-n|Drums of Heaven|360
-n|Chicken Lollipop|360
-n|Mongolian Chicken|330
-n|Prawn Chilly|440
-n|Fish and Chips|330
-n|Chicken 65|330
-#Tandoori Appetizers
-v|Paneer Makhmali Kabab|340
-v|Paneer Angara Tikka|320
-v|Paneer Tikka|290
-v|Achari Paneer Tikka|320
-v|Paneer Irani Tikka|320
-v|Lashuni Paneer Tikka|320
-v|Hara Bhara Kabab|300
-v|Paneer Dahi Kabab|300
-v|Hariyali Paneer Tikka|320
-v|Chef Special Tandoori Veg Platter|420
-n|Chicken Tikka|360
-n|Chicken Malai Tikka|380
-n|Chicken Reshmi Kabab|400
-n|Chicken Tangdi Kabab|380
-n|Fish Ajwain Tikka|320
-n|Chicken Irani Kabab|400
-n|Peri Peri Chicken Tikka|380
-n|Lashuni Prawn Tikka|440
-n|Mutton Seekh Kabab|540
-n|Chef Special Non-Veg Tandoori Platter|770
-n|Seafood Tandoori Platter (Fish & Prawns)|580
-#Dal & Curry – Veg
-v|Dal Fry|140
-v|Dal Tadka|160
-v|Dal Makhani|200
-v|Dal Maharani|220
-v|Paneer Butter Masala|290
-v|Paneer Do Pyaza|290
-v|Kadhai Paneer|290
-v|Lahori Paneer Masala|320
-v|Veg / Paneer Hyderabadi|290
-v|Mix Veg|230
-v|Paneer Kali Mirch|320
-v|Paneer Pasanda|310
-v|Veg Koffta|290
-v|Paneer Koffta|320
-v|Palak Paneer|290
-v|Veg Diwani Handi|320
-v|Paneer Punjabi|290
-v|Mushroom Masala|270
-v|Chana Masala|230
-v|Mushroom Do Pyaza|270
-#Dal & Curry – Non-Veg
-n|Chicken Butter Masala|320
-n|Chicken Curry|300
-n|Chicken Kassa|320
-n|Fish Curry|250
-n|Bengali Fish Masala|280
-n|RaRa Chicken Masala|370
-n|Chicken Saoji|370
-n|Chicken Adraki|320
-n|Chicken Kali Mirch|340
-n|Lahshuni Makhmali Masala|370
-n|Chicken Hyderabadi|320
-n|Chicken Punjabi|320
-n|Mutton Curry|470
-n|Mutton Rogan Josh|470
-n|Bhuna Gosht|470
-n|Lahori Mutton Masala|510
-n|Mutton Diwani Handi|510
-n|Mutton RaRa|520
-n|Prawn Masala|440
-n|Prawn Curry|440
-#Rice & Biryani
-v|Hyderabadi Veg Biryani|220
-v|Special Paneer Biryani|250
-n|Awadhi Murgh Biryani|290
-n|Nawabi Mutton Biryani|410
-v|Flavoured Pulao|160/190
-v|Steamed Basmati Rice|130
-v|Khichidi|220
-v|Curd Rice|190
-v|Raita|60/80/90/100|Plain/Mix Veg/Boondi/Pineapple
-v|Papad (Roasted/Fry)|60
-v|Masala Papad (Roasted/Fry)|90
-#Chinese
-v|Fried Rice Veg|170/220|Veg/Paneer or Mix
-v|Schezwan Fried Rice Veg|185
-n|Chicken Schezwan Fried Rice|240
-v|Thai Green / Red Curry Veg|260
-n|Thai Green / Red Curry Non-Veg|300
-v|Hakka Noodles Veg|180
-n|Chicken Hakka Noodles|230
-n|Nashi Korean Noodles Non-Veg|270
-v|Chilli Garlic Noodles Veg|195
-n|Chilli Garlic Noodles Non-Veg|250
-v|Singapore Noodles|240
-#Breads
-v|Tawa Roti|25/30|Plain/Butter
-v|Tandoori Roti|40/50|Plain/Butter
-v|Naan|70/80|Plain/Butter
-v|Butter Garlic Naan|90
-v|Mix Fruit Naan|160
-v|Kabuli Naan|90
-v|Cheese Naan|130
-v|Kashmiri Naan|190
-v|Plain Kulcha|50
-v|Masala Kulcha|85
-v|Laccha Paratha|70
-v|Paneer Kulcha|100
-v|Stuffed Paratha|60/80|Aloo or Paneer/Mix Veg
-v|Plain Paratha|40
-#Salads
-v|Green Salad|120
-v|Kachumber Salad|120
-n|Chicken Tikka Salad|250
-v|Russian Salad|180
-n|Fusion Salad|220
-v|Greek Salad|190
-v|Hawaiian Salad (Veg)|200
-n|Hawaiian Salad (Non-Veg)|230
-n|Caesar Salad|240
-#Pizza
-v|Margarita Pizza|100/190/240/320|Mini/Small/Med 8"/Large 10"
-v|Mexican Cheese Pizza|129/190/310/390|Mini/Small/Med 8"/Large 10"
-v|Hawaiian Delight Pizza|129/210/310/390|Mini/Small/Med 8"/Large 10"
-v|Paneer Delight Pizza|129/210/310/380|Mini/Small/Med 8"/Large 10"
-v|Veg Cheese Pizza|119/210/240/320|Mini/Small/Med 8"/Large 10"
-v|Corn Cheese Pizza|119/190/240/320|Mini/Small/Med 8"/Large 10"
-v|Paneer Tikka Pizza|129/190/310/380|Mini/Small/Med 8"/Large 10"
-v|Paneer Chilli Pizza|129/190/310/380|Mini/Small/Med 8"/Large 10"
-n|Mexican Delight Chicken Pizza|140/210/390/430|Mini/Small/Med 8"/Large 10"
-n|Chicken Delight Pizza|140/210/390/430|Mini/Small/Med 8"/Large 10"
-n|Hawaiian Chicken Pizza|140/210/390/430|Mini/Small/Med 8"/Large 10"
-n|Chicken Tikka Pizza|140/210/390/430|Mini/Small/Med 8"/Large 10"
-n|Special Non-Veg Mix Pizza|170/260/430/470|Mini/Small/Med 8"/Large 10"
-#Pasta
-v|Alfredo Penne Pasta|270/330|Veg/Non-Veg
-v|Arrabiata Red Sauce Penne Pasta|250/310|Veg/Non-Veg
-v|Pomodoro Penne Pasta|260/310|Veg/Non-Veg
-v|Spaghetti Pasta (White/Red/Mix)|300/370|Veg/Non-Veg
-v|Aglio e Olio Pasta|270/330|Veg/Non-Veg
-v|Spinach Delight Pasta|260/310|Veg/Non-Veg
-v|Al Funghi Pasta|300/370|Veg/Non-Veg
-#Burgers
-v|Aloo Tikki Burger|140
-v|Paneer Tikki Burger|160
-v|Veg Cheese Burger|160
-v|Paneer Chilli Burger|180
-v|Paneer Tikka Burger|190
-n|Egg Burger|140
-n|Chicken Burger|160
-n|Chicken Tikka Burger|190
-n|Chicken Chilli Burger|180
-n|Chicken Double Cheese Burger|190
-n|BBQ Chicken Burger|190
-#Sandwiches
-v|Veg Sandwich|120
-v|Veg Cheese Sandwich|140
-v|Potato Tikki Sandwich|140
-v|Double Cheese Sandwich|160
-v|Cheese Corn Sandwich|160
-v|Paneer Tikka Sandwich|160
-v|Paneer Chilli Sandwich|160
-v|Bombay Sandwich|160
-n|Chicken Cheese Sandwich|160
-n|Chicken BBQ Sandwich|170
-n|Chicken Pepper Chilli Sandwich|160
-n|Chicken Tikka Sandwich|160
-n|Corn & Chicken Sandwich|160
-n|Indian Masala Chicken Sandwich|180
-n|Mexican Special Chicken Sandwich|180
-n|Hawaiian Chicken Sandwich|180
-#Quick Bites
-v|Paneer Pakoda|190
-v|Onion Pakoda|160
-v|Garlic Chana Dry|220
-v|Peanut Masala|180
-v|Boiled Corn Chaat|150
-v|Veg Pakoda|170
-n|Chicken Pakoda|220
-n|Fish Finger Mini|300
-n|Egg Pakoda|170
-n|Golden Fried Prawn|440
-n|Crispy Fried Chicken|360
-n|Fish and Chips Mini|300
-#Quick Delight
-v|French Fries|140
-v|Tandoori French Fries|160
-v|Peri Peri French Fries|160
-v|Chinese Bhel|160
-v|Cheese Corn Ball|230
-v|Crispy Potato Bites|170
-v|Kids Joy Platter|300
-#Desserts
-v|Hot Gulab Jamun (2 pcs)|80
-v|Ice Cream|90
-v|Fried Ice Cream|160
-v|Brownie with Vanilla Ice Cream|180
-#Tea & Coffee
-x|Tea Regular|50
-x|Lemon Tea|35
-x|Black Tea|30
-x|Ginger Tea|50
-x|Masala Tea|55
-x|Hot Coffee Regular|60
-x|Black Coffee|40
-x|Espresso|50/90|Single/Double
-x|Cappuccino|160
-x|Americano Coffee|50
-x|Hot Milk|80
-#Beverages
-x|Butter Milk|80
-x|Sweet Lassi|120
-x|Vanilla Milk Shake|140
-x|Strawberry Milk Shake|140
-x|Chocolate Shake|150
-x|Cold Coffee with Ice Cream|160
-x|Oreo Shake|150
-x|Pineapple Shake|150
-x|Mix Fruit Shake|150
-x|Masala Cold Drink|90
-x|Plain Cold Drink|80
-x|Fresh Lime Soda|90
-x|Virgin Mojito|130
-x|Blue Lagoon|130
-#Mocktails
-x|Premium Kiwi Punch|160
-x|Ocean Blue Lagoon|130
-x|Fruit Mocktail (Mix Fruit/Pineapple/Litchi/Watermelon/Strawberry/Mango/Sour Lime/Blueberry/Cranberry)|130
-x|Old-Fashioned Mojito (Fresh Mint/Green Mint/Green Apple)|130
-x|Premium Passion Fruit|160
-x|Mint Ice Tea / Peach Ice Tea|140
-#Additional Menu
-n|Egg Masala (2 eggs)|180
-n|Egg Tadka / Egg Chilli (2 eggs)|220/250|Tadka/Chilli
-n|Tandoori Chicken|410/790|Half/Full
-n|Butter Chicken|460/850|Half/Full
-n|Chilli Chicken|360
-n|Chicken Coriander / Tikka Masala|390/430|Coriander/Tikka Masala
-v|2 Toast|60/60/100|Butter/Jam/Peanut Butter
-v|Additional Toast (per pc)|20/30|Plain/Butter or Jam
-n|Fish Fry|80/150|1 pc/2 pc
-n|Cutlet (4 pcs)|260/360|Veg/Chicken or Fish
-n|Chicken Latpat / Kadai / Masala|320
-v|Tawa Veg|320
-n|Chicken Curry (per kg)|1350
-n|Mutton Curry (per kg)|1950
-n|Chicken Pakoda (1 kg)|1150
-n|Desi Chicken (per kg)|1980/2180|With skin/Without skin
-n|Egg Omelette / Poach|65/100/200|1 egg/2 eggs/4 eggs
-n|Boiled Eggs (2 pcs)|80
-v|Gulab Jamun with Vanilla Ice Cream|140
-v|Vanilla / Strawberry Ice Cream|90
-v|Chocolate Ice Cream|100
-v|Tutti Frutti / Butterscotch Ice Cream|110
-v|Premium Ice Cream|140
-v|Chana Chilly|200
-n|Chilli Garlic NV Mix Hakka Noodles|300
-n|Golden Fry Prawns|520/560|Full/Bali Prawns
-v|Kathal (Tandoori/Chilli/Jackfruit Masala)|290/270/270|Tandoori/Chilli/Masala
-v|Pulao|160/180/210|Jeera/Peas/Veg-Paneer
-n|Prawns Salt and Pepper|480
-v|Paneer Bhurji|300
-n|Egg Bhurji|130/180/220|2 eggs/3 eggs/Curry
-v|Curd|50/80|Half/Full
-v|Garlic Paneer|320
-v|Aloo Chokha|180
-v|Palak Paneer|310
-v|Aloo Palak|240
-n|Palak Chicken|360
-v|Aloo Bhujia / Aloo Jeera|160/180|Bhujia/Jeera
-v|French Toast|150
-v|Aloo Gobi / Bhindi Fry / Masala|200/260|Fry/Masala
-v|Extra Cheese|50
-v|Veg Mix Noodles|230
-v|Egg / Mushroom / Gobi Manchurian|270
-v|Cream of Broccoli Soup|180
-v|Paneer / Veg Octopus / Fritters|320
-v|Garlic Dumplings / Momos (Veg/Non-Veg)|270/330|6 pcs/8 pcs`;
-const $=s=>document.querySelector(s),cats=[];let cart={};
-D.split('\n').forEach(l=>{if(l[0]=='#')cats.push({t:l.slice(1),i:[]});else{const[a,n,p,lb]=l.split('|'),ls=lb?lb.split('/'):[];cats.at(-1).i.push({v:a,n,o:p.split('/').map((x,k)=>({p:+x,l:ls[k]||''}))})}});
-try{cart=JSON.parse(localStorage.getItem('sodiumCart')||'{}')}catch(e){}
-const info=k=>{const[c,i,o]=k.split('.'),it=cats[c].i[i];return{n:it.n,...it.o[o]}};
-$('#m').innerHTML=cats.map((c,ci)=>`<section id="c${ci}"><h2>${c.t}</h2>${c.i.map((it,ii)=>`<div class="it ${it.v}" data-s="${it.n.toLowerCase()}"><div class="nm"><i class="dot"></i><span>${it.n}</span></div><div class="opts">${it.o.map((o,k)=>`<div class="op"><span>${o.l?o.l+' · ':''}₹${o.p}</span><span class="ctl" data-k="${ci}.${ii}.${k}"></span></div>`).join('')}</div></div>`).join('')}</section>`).join('');
-$('#tabs').innerHTML=cats.map((c,i)=>`<button data-t="${i}">${c.t}</button>`).join('');
-const stp=(k,q)=>q?`<span class="st"><button data-k="${k}" data-d="-1">−</button><b>${q}</b><button data-k="${k}" data-d="1">+</button></span>`:`<button class="add" data-k="${k}" data-d="1">ADD</button>`;
-function upd(){let n=0,t=0,h='';
- document.querySelectorAll('.ctl').forEach(e=>e.innerHTML=stp(e.dataset.k,cart[e.dataset.k]||0));
- for(const k in cart){const q=cart[k],f=info(k);n+=q;t+=q*f.p;h+=`<div class="ln"><div>${f.n}<small>${f.l?f.l+' · ':''}₹${f.p} each</small></div><div style="display:flex;gap:8px;align-items:center">${stp(k,q)}<em>₹${q*f.p}</em></div></div>`}
- $('#ls').innerHTML=h||'<p style="color:var(--gr)">Your order is empty.</p>';$('#tt').textContent='₹'+t;
- $('#cb').style.display=n?'block':'none';$('#cn').textContent=n+(n>1?' items':' item')+' · View order';$('#ct').textContent='₹'+t;
- const txt=txtOrder(t);$('#wa').href='https://wa.me/917847973988?text='+encodeURIComponent(txt);$('#wa').style.opacity=n?1:.4;
- try{localStorage.setItem('sodiumCart',JSON.stringify(cart))}catch(e){}return txt}
-function txtOrder(t){let s='*Order – Sodium by Pearl Heights*\n';for(const k in cart){const f=info(k);s+=`${cart[k]} x ${f.n}${f.l?' ('+f.l+')':''} – ₹${cart[k]*f.p}\n`}
- s+=`\n*Total: ₹${t}*`;if($('#nm').value)s+=`\nName: ${$('#nm').value}`;if($('#tb').value)s+=`\nRoom/Table: ${$('#tb').value}`;if($('#nt').value)s+=`\nNotes: ${$('#nt').value}`;return s}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,q=(cart[k]||0)+ +b.dataset.d;q>0?cart[k]=q:delete cart[k];upd();return}
- const t=e.target.closest('[data-t]');if(t){$('#c'+t.dataset.t).scrollIntoView({behavior:'smooth'})}});
-$('#cbb').onclick=()=>$('#sh').style.display='block';$('#x').onclick=()=>$('#sh').style.display='none';
-$('#sh').onclick=e=>{if(e.target.id=='sh')$('#sh').style.display='none'};
-$('#cc').onclick=()=>{cart={};upd();$('#sh').style.display='none'};
-$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(upd());$('#cp').textContent='Copied ✓'}catch(e){$('#cp').textContent='Copy failed'}setTimeout(()=>$('#cp').textContent='Copy order',1800)};
-['#nm','#tb','#nt'].forEach(s=>$(s).oninput=upd);
-$('#vo').onchange=e=>document.body.classList.toggle('vo',e.target.checked);
-$('#q').oninput=e=>{const v=e.target.value.toLowerCase().trim();document.querySelectorAll('.it').forEach(x=>x.classList.toggle('hide',!!v&&!x.dataset.s.includes(v)))};
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==en.target.id.slice(1)));const on=$('#tabs .on');on&&on.scrollIntoView({block:'nearest',inline:'center'})}}),{rootMargin:'-120px 0px -70% 0px'});
-document.querySelectorAll('section').forEach(s=>io.observe(s));upd();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#74101d">
+  <meta name="description" content="Explore the food and beverage menu at Sodium by Pearl Heights, Hotel Pearl Heights.">
+  <title>Sodium by Pearl Heights | Menu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">HOTEL PEARL HEIGHTS</p>
+    <h1>SODIUM</h1>
+    <p class="byline">BY PEARL HEIGHTS</p>
+    <p class="tagline">Multi Cuisine Restaurant <span>·</span> Flavours that unite</p>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="menu-heading">
+      <p class="eyebrow">GOOD FOOD, GOOD TIMES</p>
+      <h2 id="menu-heading">Our Menu</h2>
+      <p>Explore our selection of favourites, freshly prepared for you.</p>
+    </section>
+
+    <section class="menu-tools" aria-label="Menu filters">
+      <label class="search-wrap">
+        <span class="sr-only">Search menu</span>
+        <input id="menu-search" type="search" placeholder="Search dishes or categories…" autocomplete="off">
+      </label>
+      <fieldset class="diet-filters" aria-label="Filter dishes by type">
+        <legend class="sr-only">Dietary filter</legend>
+        <label><input type="radio" name="diet-filter" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="diet-filter" value="veg"><span><i class="diet-dot veg"></i> Veg</span></label>
+        <label><input type="radio" name="diet-filter" value="non-veg"><span><i class="diet-dot non-veg"></i> Non-Veg</span></label>
+      </fieldset>
+    </section>
+
+    <div class="category-menu-wrap">
+      <button id="category-menu-toggle" class="category-menu-toggle" type="button" aria-expanded="false" aria-controls="category-nav">
+        <span class="hamburger-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Menu Categories</span>
+        <span class="category-chevron" aria-hidden="true">▾</span>
+      </button>
+      <nav id="category-nav" class="category-nav" aria-label="Menu categories" hidden></nav>
+    </div>
+    <div id="menu-content" class="menu-content" aria-live="polite"></div>
+    <p id="empty-state" class="empty-state" hidden>No dishes match your search. Try another name or clear the vegetarian filter.</p>
+
+    <section id="order-screen" class="order-screen" hidden aria-labelledby="order-heading">
+      <div class="order-topline">
+        <button id="back-to-menu" class="text-button" type="button">← Back to menu</button>
+        <span class="eyebrow">YOUR SELECTION</span>
+      </div>
+      <h2 id="order-heading">Your Order</h2>
+      <p class="order-intro">Please show this screen to our waiter to place your order.</p>
+      <div id="order-items" class="order-items"></div>
+      <div class="order-total-row"><span>Subtotal</span><strong id="order-subtotal">₹0</strong></div>
+      <p class="tax-note">Taxes are not included in the prices shown above.</p>
+      <div class="waiter-note">Please call the waiter to confirm and place your order.</div>
+      <button id="show-menu-again" class="secondary-button" type="button">＋ Add more items</button>
+    </section>
+  </main>
+
+  <button id="view-order" class="view-order" type="button" hidden>
+    <span>View order</span><span id="cart-count" class="cart-count">0</span>
+  </button>
+
+  <script src="menu-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
